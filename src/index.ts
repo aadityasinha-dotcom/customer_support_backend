@@ -1,41 +1,32 @@
-import express from "express";
-import cors from "cors";
+import express from 'express';
+import cors from 'cors';
+import { config, validateConfig } from './config.js';
+import chatRouter from './routes/chat.js';
 
-import { config, validateConfig } from "./config.js";
-import chatRouter from "./routes/chat.js";
-import { initializeDatabase } from "./init-db.js";
-
+// Validate environment on startup
 validateConfig();
 
 const app = express();
 
-app.use(
-  cors({
-    origin: config.corsOrigin,
-    methods: ["GET", "POST"],
-    allowedHeaders: ["Content-Type"],
-  })
-);
-
+// Middleware
+app.use(cors({
+	origin: config.corsOrigin,
+	methods: ['GET', 'POST'],
+	allowedHeaders: ['Content-Type'],
+}));
 app.use(express.json());
 
-app.get("/api/health", (_req, res) => {
-  res.json({
-    status: "ok",
-    timestamp: new Date().toISOString(),
-  });
+// Routes
+app.get('/api/health', (_req, res) => {
+	res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
-app.use("/api/chat", chatRouter);
+app.use('/api/chat', chatRouter);
 
-async function start() {
-  await initializeDatabase();
-
-  app.listen(config.port, () => {
-    console.log(
-      `🚀 Server running on port ${config.port}`
-    );
-  });
-}
-
-start();
+// Start server
+app.listen(config.port, () => {
+	console.log(`\n🚀 Backend server running at http://localhost:${config.port}`);
+	console.log(`   Health check: http://localhost:${config.port}/api/health`);
+	console.log(`   Chat endpoint: POST http://localhost:${config.port}/api/chat`);
+	console.log(`   CORS origin: ${config.corsOrigin}\n`);
+});
